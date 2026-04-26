@@ -1,7 +1,13 @@
-import ReactPaginateImport from "react-paginate";
-import type { ComponentClass } from "react";
+import type { ComponentType } from "react";
+import ReactPaginateModule from "react-paginate";
 import type { ReactPaginateProps } from "react-paginate";
-const ReactPaginate = (ReactPaginateImport as unknown as { default: ComponentClass<ReactPaginateProps> }).default;
+
+type ModuleWithDefault<T> = { default: T };
+
+const ReactPaginate = (
+  ReactPaginateModule as unknown as ModuleWithDefault<ComponentType<ReactPaginateProps>>
+).default;
+
 import css from "./Pagination.module.css";
 
 

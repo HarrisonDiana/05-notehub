@@ -3,11 +3,9 @@ import * as Yup from "yup";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createNote } from "../../services/noteService";
 import type { CreateNotePayload } from "../../services/noteService";
-import type { Note } from "../../types/note";
 import css from "./NoteForm.module.css";
 
 export interface NoteFormProps {
-  onAdd: (note: Note) => void;
   onCancel: () => void;
 }
 
@@ -22,14 +20,14 @@ const NoteSchema = Yup.object().shape({
     .required("Tag is required"),
 });
 
-export default function NoteForm({ onAdd, onCancel }: NoteFormProps) {
+export default function NoteForm({ onCancel }: NoteFormProps) {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
     mutationFn: (payload: CreateNotePayload) => createNote(payload),
-    onSuccess: (newNote) => {
-      onAdd(newNote);
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notes"] });
+      onCancel();
     },
     onError: (err) => {
       console.error("Failed to create note", err);

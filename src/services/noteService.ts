@@ -9,7 +9,7 @@ export type FetchNotesResponse = {
 export type CreateNotePayload = {
   title: string;
   content: string;
-  tag?: 'Todo' | 'Work' | 'Personal' | 'Meeting' | 'Shopping';
+  tag: 'Todo' | 'Work' | 'Personal' | 'Meeting' | 'Shopping';
 };
 
 const API_URL = "https://notehub-public.goit.study/api";
@@ -27,14 +27,24 @@ export async function fetchNotes({
   page,
   perPage,
   search = "",
+  tag,
+  sortBy,
 }: {
   page: number;
   perPage: number;
   search?: string;
+  tag?: Note["tag"];
+  sortBy?: "createdAt" | "updatedAt";
 }): Promise<FetchNotesResponse> {
-  const { data } = await api.get<FetchNotesResponse>(
-    `/notes?page=${page}&perPage=${perPage}&search=${search}`
-  );
+  const { data } = await api.get<FetchNotesResponse>("/notes", {
+    params: {
+      page,
+      perPage,
+      search,
+      tag,
+      sortBy,
+    },
+  });
   return data;
 }
 

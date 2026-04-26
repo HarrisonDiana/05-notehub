@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { useDebounce } from 'use-debounce';
 import css from './App.module.css';
-import type { CreateNotePayload, FetchNotesResponse } from '../../services/noteService';
-import { fetchNotes, createNote } from '../../services/noteService';
+import type { FetchNotesResponse } from '../../services/noteService';
+import { fetchNotes } from '../../services/noteService';
 import NoteList from '../NoteList/NoteList';
 import Pagination from '../Pagination/Pagination';
 import { SearchBox } from '../SearchBox/SearchBox';
@@ -18,8 +18,6 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [isModalOpen, setModalOpen] = useState(false);
 
-  const queryClient = useQueryClient();
-
   const { data, isLoading, isError } = useQuery<FetchNotesResponse, Error>({
     queryKey: ['notes', page, debouncedSearch],
     queryFn: () => fetchNotes({ page, perPage: PER_PAGE, search: debouncedSearch }),
@@ -28,22 +26,6 @@ export default function App() {
 
   const notes = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 1;
-
-  const createMutation = useMutation({
-    mutationFn: (note: CreateNotePayload) => createNote(note),
-    onSuccess: () => {
-      setSearch('');
-      setPage(1);
-      setModalOpen(false);
-
-      queryClient.invalidateQueries({ queryKey: ['notes'] });
-    },
-  });
-
-  const handleCreateNote = (note: CreateNotePayload) => {
-    createMutation.mutate(note);
-    setModalOpen(false);
-  };
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
@@ -73,7 +55,7 @@ export default function App() {
 
       {isModalOpen && (
         <Modal onClose={() => setModalOpen(false)}>
-          <NoteForm onCancel={() => setModalOpen(false)} onAdd={handleCreateNote} />
+          <NoteForm onCancel={() => setModalOpen(false)} />
         </Modal>
       )}
     </div>
