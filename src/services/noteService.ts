@@ -34,7 +34,7 @@ export async function fetchNotes({
   perPage: number;
   search?: string;
   tag?: Note["tag"];
-  sortBy?: "createdAt" | "updatedAt";
+  sortBy?: "created" | "updated";
 }): Promise<FetchNotesResponse> {
   const { data } = await api.get<FetchNotesResponse>("/notes", {
     params: {
